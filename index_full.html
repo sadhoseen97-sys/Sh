@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d3b0d">
+<meta name="description" content="خطة حفظ القرآن الكريم - تطبيق متقدم لتتبع حفظ وتسميع القرآن الكريم">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="خطة حفظ القرآن">
+<title>خطة حفظ القرآن الكريم · ثلاث سنوات</title>
+<style>
+/* ===== LOCAL FONTS ===== */
+@font-face {
+  font-family: 'Cairo';
+  src: url('fonts/Cairo-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Amiri';
+  src: url('fonts/Amiri-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Amiri';
+  src: url('fonts/Amiri-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g1:#0d3b0d; --g2:#1b5e20; --g3:#2e7d32; --g4:#4caf50; --g5:#c8e6c9;
+  --gold:#c8a80a; --gold-l:#fffde7;
+  --bg:#f4efe4; --card:#fff; --border:#d6c8a8;
+  --txt:#1a1a1a; --txt2:#555; --txt3:#888;
+  --rad:10px; --rad-s:6px;
+  --shadow:0 2px 10px rgba(0,0,0,.08);
+  --h-height:56px;
+  --accent-blue:#1976d2;
+  --accent-purple:#7c3aed;
+}
+
+/* ===== DARK MODE ===== */
+:root.dark-mode {
+  --bg:#1a1a1a;
+  --card:#2d2d2d;
+  --border:#444;
+  --txt:#f0f0f0;
+  --txt2:#b0b0b0;
+  --txt3:#888;
+}
+
+html{font-size:15px;scroll-behavior:smooth}
+body{
+  font-family:'Cairo', sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  direction:rtl;
+  min-height:100vh;
+  overflow-x:hidden;
+  width: 100%;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ===== HEADER ===== */
+#app-header{
+  position:sticky;top:0;z-index:200;
+  background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 60%,var(--g3) 100%);
+  color:#fff;
+  height:var(--h-height);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;
+  box-shadow:0 3px 14px rgba(0,0,0,.3);
+  width: 100%;
+}
+#app-header .logo{display:flex;align-items:center;gap:8px}
+#app-header .logo-icon{font-size:1.5rem}
+#app-header .logo-text h1{font-size:.95rem;font-weight:800;line-height:1.1}
+#app-header .logo-text p{font-size:.68rem;opacity:.8}
+#app-header .hdr-right{display:flex;align-items:center;gap:6px}
+
+/* Header buttons */
+.hdr-btn {
+  background: rgba(255,255,255,.15);
+  border: none;
+  color: #fff;
+  font-size: 1.2rem;
+  padding: 6px 10px;
+  border-radius: var(--rad-s);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hdr-btn:hover {
+  background: rgba(255,255,255,.25);
+  transform: scale(1.05);
+}
+
+/* ===== MAIN LAYOUT ===== */
+#app-body{
+  display:grid;
+  grid-template-columns:260px 1fr;
+  min-height:calc(100vh - var(--h-height));
+  width: 100%;
+}
+
+/* ===== SIDEBAR ===== */
+#sidebar{
+  background:var(--card);
+  border-left:1px solid var(--border);
+  padding:14px 10px;
+  overflow-y:auto;
+  position:sticky;
+  top:var(--h-height);
+  height:calc(100vh - var(--h-height));
+  transition: background-color 0.3s ease;
+}
+.sb-section{margin-bottom:14px}
+.sb-title{
+  font-size:.72rem;font-weight:800;text-transform:uppercase;
+  color:var(--g2);letter-spacing:1px;
+  padding:4px 8px;
+  background:var(--g5);border-radius:var(--rad-s);
+  margin-bottom:8px;
+}
+
+/* ===== SEARCH SURAH ===== */
+.search-surah-wrap {
+  margin-bottom: 14px;
+  padding: 10px;
+  background: var(--bg);
+  border-radius: var(--rad-s);
+  border: 1px solid var(--border);
+}
+.search-input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--rad-s);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.82rem;
+  background: var(--card);
+  color: var(--txt);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-input:focus {
+  border-color: var(--g3);
+}
+.search-results {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+.search-result-item {
+  padding: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--rad-s);
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.78rem;
+}
+.search-result-item:hover {
+  background: var(--g5);
+  border-color: var(--g3);
+}
+.search-result-item .surah-name {
+  font-weight: 700;
+  color: var(--g2);
+}
+.search-result-item .surah-info {
+  font-size: 0.7rem;
+  color: var(--txt3);
+  margin-top: 2px;
+}
+
+/* Progress ring */
+.progress-ring-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:8px 0;
+}
+.ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#e8e0d0;stroke-width:8}
+.ring-fill{fill:none;stroke:var(--g3);stroke-width:8;stroke-linecap:round;
+  transition:stroke-dashoffset .6s ease;}
+.ring-label{
+  position:relative;
+  text-align:center;
+}
+.ring-num{font-size:1.4rem;font-weight:800;color:var(--g2);display:block}
+.ring-sub{font-size:.7rem;color:var(--txt3);display:block}
+
+/* Stat pills */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--rad-s);
+  padding:6px 8px;text-align:center;
+  transition: all 0.2s;
+}
+.stat-pill .n{font-size:1rem;font-weight:800;color:var(--g2)}
+.stat-pill .l{font-size:.66rem;color:var(--txt3);margin-top:1px}
+
+/* Streak counter */
+.streak-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #ff6b6b, #ffa94d);
+  color: white;
+  border-radius: var(--rad-s);
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+.streak-badge .streak-num {
+  font-size: 1.2rem;
+}
+
+/* Settings */
+.field-label{font-size:.78rem;font-weight:600;color:var(--txt2);margin-bottom:4px;display:block}
+.date-input{
+  width:100%;padding:7px 10px;
+  border:1.5px solid var(--border);border-radius:var(--rad-s);
+  font-family:'Cairo',sans-serif;font-size:.82rem;
+  background:var(--bg);outline:none;
+  color: var(--txt);
+  transition: border-color 0.2s;
+}
+.date-input:focus{border-color:var(--g3)}
+.btn{
+  width:100%;padding:8px;border:none;border-radius:var(--rad-s);
+  font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;
+  cursor:pointer;transition:all .2s;margin-top:5px;
+}
+.btn-g{background:var(--g2);color:#fff}
+.btn-g:hover{background:var(--g3)}
+.btn-r{background:#c62828;color:#fff}
+.btn-r:hover{background:#e53935}
+.btn-o{background:#e65100;color:#fff}
+.btn-o:hover{background:#ef6c00}
+.btn-dark{background:var(--accent-purple);color:#fff}
+.btn-dark:hover{background:#6d28d9}
+.btn-blue{background:var(--accent-blue);color:#fff}
+.btn-blue:hover{background:#1565c0}
+
+/* Legend */
+.legend-item{
+  display:flex;align-items:center;gap:7px;
+  font-size:.76rem;color:var(--txt2);
+  padding:4px 6px;border-radius:var(--rad-s);
+  margin-bottom:3px;
+}
+.l-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+
+/* Month list */
+.month-list{max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--rad-s)}
+.month-item{
+  padding:6px 10px;font-size:.78rem;cursor:pointer;
+  border-bottom:1px solid #f0e8d8;transition:background .15s;
+  display:flex;align-items:center;justify-content:space-between;
+  color: var(--txt);
+}
+.month-item:last-child{border-bottom:none}
+.month-item:hover{background:#f0ede4}
+.month-item.active{background:var(--g5);color:var(--g1);font-weight:700}
+.month-item .m-cnt{font-size:.68rem;color:var(--txt3);background:var(--bg);padding:1px 6px;border-radius:10px}
+
+/* ===== MAIN CONTENT ===== */
+#main-content{overflow-x:hidden;padding:0; width: 100%;}
+
+/* Tabs */
+.tabs-wrap{
+  display:flex;gap:0;
+  background:var(--card);
+  border-bottom:2px solid var(--border);
+  padding:0 16px;
+  position:sticky;top:var(--h-height);z-index:100;
+  width: 100%;
+  transition: background-color 0.3s ease;
+  overflow-x: auto;
+}
+.tab-btn{
+  padding:10px 18px;border:none;background:transparent;
+  font-family:'Cairo',sans-serif;font-size:.84rem;font-weight:600;
+  cursor:pointer;color:var(--txt3);border-bottom:3px solid transparent;
+  margin-bottom:-2px;transition:all .2s;
+  white-space: nowrap;
+}
+.tab-btn.active{color:var(--g2);border-bottom-color:var(--g2)}
+.tab-btn:hover{color:var(--g2)}
+.tab-pane{display:none;padding:12px 16px; width: 100%;}
+.tab-pane.active{display:block}
+
+/* Month header bar */
+.month-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+  padding:10px 14px;
+  background:linear-gradient(135deg,#e8f5e9,#f1f8e9);
+  border:1px solid #c8e6c9;
+  border-radius:var(--rad);
+  margin-bottom:10px;
+  transition: all 0.3s ease;
+}
+:root.dark-mode .month-hdr {
+  background: linear-gradient(135deg, #1b5e20, #2e7d32);
+  border-color: #4caf50;
+}
+.month-hdr .mh-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:1}
+.month-hdr .mh-title{font-size:1rem;font-weight:800;color:var(--g1);white-space:nowrap}
+.month-hdr .mh-nav{display:flex;gap:6px;align-items:center}
+.month-nav-btn{
+  background:var(--g2);color:#fff;border:none;border-radius:6px;
+  padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;gap:4px;
+  font-family:'Cairo',sans-serif;white-space:nowrap;
+}
+.month-nav-btn:hover{background:var(--g3);transform:scale(1.05)}
+.month-nav-btn:active{transform:scale(0.95)}
+.month-nav-btn:disabled{background:#ccc;cursor:not-allowed;opacity:.6;transform:none}
+.month-hdr .mh-pills{display:flex;gap:6px;flex-wrap:wrap}
+.mh-pill{
+  font-size:.7rem;padding:2px 9px;border-radius:12px;
+  font-weight:700;white-space:nowrap;
+}
+.mh-pill.green{background:var(--g5);color:var(--g1);border:1px solid var(--g4)}
+.mh-pill.orange{background:#fff3e0;color:#e65100;border:1px solid #ffcc80}
+.mh-pill.blue{background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9}
+
+/* ===== TABLE ===== */
+.tbl-wrap{
+  overflow-x:auto;
+  border-radius:var(--rad);
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+table{width:100%;border-collapse:collapse;min-width:100%}
+thead tr{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+thead th{
+  padding:10px 12px;font-size:.78rem;font-weight:700;
+  text-align:center;white-space:nowrap;
+  border-left:1px solid rgba(255,255,255,.15);
+}
+thead th:last-child{border-left:none}
+tbody tr{border-bottom:1px solid #f0ead8;transition:filter .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{filter:brightness(.97)}
+
+/* Row colors */
+tr.rn{background:#fff}
+tr.rf{background:#fafafa;opacity:.62}
+tr.rm{background:#fffde7}
+tr.rq{background:#e8f5e9}
+tr.ra{background:#e8eaf6}
+tr.rc{background:#fce4ec}
+
+:root.dark-mode tr.rn { background: #2d2d2d; }
+:root.dark-mode tr.rf { background: #1a1a1a; opacity: 0.4; }
+:root.dark-mode tr.rm { background: #3d3d1a; }
+:root.dark-mode tr.rq { background: #1a3d2a; }
+:root.dark-mode tr.ra { background: #2a1a3d; }
+:root.dark-mode tr.rc { background: #3d1a2a; }
+
+td{padding:8px 10px;font-size:.82rem;vertical-align:middle;color:var(--txt)}
+
+/* Date cell */
+.td-date{min-width:100px}
+.date-day{font-weight:800;font-size:.85rem;color:var(--g2)}
+.date-num{font-size:.7rem;color:var(--txt3);margin-top:1px}
+
+/* Type badge */
+.td-type{min-width:80px;text-align:center}
+.type-b{
+  display:inline-block;padding:3px 9px;border-radius:12px;
+  font-size:.72rem;font-weight:800;white-space:nowrap;
+}
+.tb-n{background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7}
+.tb-m{background:#fff8e1;color:#e65100;border:1px solid #ffcc80}
+.tb-q{background:#e0f2f1;color:#004d40;border:1px solid #80cbc4}
+.tb-a{background:#ede7f6;color:#4527a0;border:1px solid #b39ddb}
+.tb-f{background:#f5f5f5;color:#757575;border:1px solid #e0e0e0}
+.tb-c{background:#fce4ec;color:#880e4f;border:1px solid #f48fb1}
+
+/* Activities cell */
+.td-act{min-width:200px;text-align:right}
+.act-list{display:flex;flex-direction:column;gap:4px}
+.act-row{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 9px;border-radius:6px;
+  font-size:.8rem;
+  flex-wrap: wrap;
+}
+
+/* task types */
+.act-mem{background:#fff9c4;border:1px solid #fdd835}
+.act-rev{background:#e8f5e9;border:1px solid #66bb6a}
+.act-rm{background:#fff3e0;border:1px solid #ffb74d}
+.act-rq{background:#e0f2f1;border:1px solid #4db6ac}
+.act-ra{background:#ede7f6;border:1px solid #9575cd}
+.act-rc{background:#fce4ec;border:1px solid #f06292}
+.act-fri{color:var(--txt3);font-style:italic;font-size:.78rem;padding:4px 8px}
+
+/* Checkbox */
+input[type=checkbox].cb{
+  width:18px;height:18px;cursor:pointer;
+  accent-color:var(--g2);flex-shrink:0;
+}
+input[type=checkbox].cb:checked+.act-label{text-decoration:line-through;color:var(--txt3)}
+.act-label{flex:1;line-height:1.3; font-weight: 600;}
+.act-label strong{font-weight:800}
+
+/* Voice recording button */
+.voice-btn {
+  background: #ff6b6b;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: 4px;
+}
+.voice-btn:hover {
+  background: #ff5252;
+  transform: scale(1.1);
+}
+.voice-btn.recording {
+  background: #ffa94d;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Page chip */
+.chip{
+  display:inline-flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:2px 8px;border-radius:8px;
+  font-size:.68rem;font-weight:700;
+  flex-shrink:0;line-height:1.2;
+  min-width:56px;text-align:center;
+}
+.chip-mem{background:var(--g2);color:#fff}
+.chip-rev{background:#388e3c;color:#fff}
+.chip-rm{background:#e65100;color:#fff}
+.chip-rq{background:#00695c;color:#fff}
+.chip-ra{background:#4527a0;color:#fff}
+.chip .chip-s{font-size:.6rem;opacity:.85;font-weight:400}
+
+/* Page grid */
+.pg-legend{display:flex;align-items:center;gap:5px;font-size:.76rem;color:var(--txt2);margin-bottom:10px;flex-wrap:wrap}
+.pgl{display:flex;align-items:center;gap:5px;font-size:.76rem;color:var(--txt2)}
+.pgl-sw{width:16px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.15)}
+.page-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(52px,1fr));
+  gap:4px;
+}
+.pg{
+  height:42px;border-radius:5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1.5px solid var(--border);
+  background:#f5f5f5;color:#bbb;
+  font-size:.65rem;font-weight:700;
+  cursor:pointer;transition:transform .2s;position:relative;
+  line-height:1.1;text-align:center;padding:1px;
+}
+.pg:hover{transform:scale(1.1);z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pg .pn{font-size:.75rem;font-weight:800}
+.pg .ps{font-size:.55rem;opacity:.8}
+.pg.pm{background:#fff9c4;color:#e65100;border-color:#fdd835}
+.pg.pr{background:#c8e6c9;color:#1b5e20;border-color:#66bb6a}
+.pg.pb{background:#e8f5e9;color:#1b5e20;border-color:#a5d6a7}
+
+/* ===== MODAL STYLES ===== */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.5);
+  animation: fadeIn 0.3s ease;
+}
+.modal.show {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  background: var(--card);
+  padding: 20px;
+  border-radius: var(--rad);
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.modal-header h2 {
+  font-size: 1.2rem;
+  color: var(--txt);
+}
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--txt3);
+}
+.close-btn:hover {
+  color: var(--txt);
+}
+
+/* ===== CONFETTI ===== */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background: #ffd700;
+  pointer-events: none;
+  animation: confetti-fall 3s ease-out forwards;
+}
+
+/* ===== MOBILE TOGGLE ===== */
+#sidebar-toggle{
+  display:none;background:rgba(255,255,255,.15);border:none;
+  color:#fff;font-size:1.4rem;padding:4px 10px;border-radius:var(--rad-s);cursor:pointer;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:992px){
+  #app-body{grid-template-columns:1fr}
+  #sidebar{
+    display:none;position:fixed;top:var(--h-height);right:0;
+    width:280px;z-index:150;box-shadow:-4px 0 20px rgba(0,0,0,.2);
+    height:calc(100vh - var(--h-height));
+  }
+  #sidebar.open{display:block}
+  #sidebar-toggle{display:block}
+  
+  /* Overlay for sidebar */
+  #sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: var(--h-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 140;
+  }
+  #sidebar-overlay.open { display: block; }
+}
+
+@media(max-width:600px){
+  .tabs-wrap{padding:0 8px}
+  .tab-btn{padding:8px 10px;font-size:.78rem}
+  .tab-pane{padding:8px}
+  td{padding:6px 7px;font-size:.75rem}
+  .chip{min-width:48px;font-size:.63rem}
+  .month-hdr .mh-title{width: 100%; margin-bottom: 5px;}
+  .td-date { min-width: 80px; }
+  .date-day { font-size: 0.75rem; }
+  .date-num { font-size: 0.6rem; }
+  
+  /* Hide type column on very small screens to save space */
+  thead th:nth-child(2), td:nth-child(2) { display: none; }
+  
+  .act-row { gap: 3px; padding: 4px; }
+  .act-label { font-size: 0.72rem; }
+}
+
+/* ===== PRINT ===== */
+@media print{
+  #app-header .hdr-right,#sidebar,#sidebar-toggle,.tabs-wrap{display:none!important}
+  #app-body{grid-template-columns:1fr}
+  .tbl-wrap{box-shadow:none;border:none}
+  tr.rf{display:none}
+  .tab-pane{display:block!important}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#f0e8d8}
+::-webkit-scrollbar-thumb{background:var(--g3);border-radius:4px}
+
+:root.dark-mode ::-webkit-scrollbar-track {
+  background: #333;
+}
+:root.dark-mode ::-webkit-scrollbar-thumb {
+  background: #666;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Overlay for mobile sidebar -->
+<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- ===== HEADER ===== -->
+<header id="app-header">
+  <div class="logo">
+    <span class="logo-icon">📖</span>
+    <div class="logo-text">
+      <h1>خطة حفظ القرآن الكريم</h1>
+      <p>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ · ثلاث سنوات · ٦٠٤ صفحة</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <button class="hdr-btn" id="statsBtn" title="عرض الإحصائيات" onclick="showStatsModal()">📊</button>
+    <button class="hdr-btn" id="badgesBtn" title="عرض الأوسمة" onclick="showBadgesModal()">🏆</button>
+    <button class="hdr-btn" id="notificationBtn" title="تفعيل التنبيهات" onclick="toggleNotifications()">🔔</button>
+    <button class="hdr-btn" id="darkModeBtn" title="تبديل الوضع الليلي" onclick="toggleDarkMode()">🌙</button>
+    <button id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+  </div>
+</header>
+
+<!-- ===== BODY GRID ===== -->
+<div id="app-body">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside id="sidebar">
+
+    <!-- Search Surah -->
+    <div class="sb-section">
+      <div class="sb-title">🔍 البحث عن السور</div>
+      <div class="search-surah-wrap">
+        <input type="text" class="search-input" id="surahSearch" placeholder="ابحث عن سورة...">
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="sb-section">
+      <div class="sb-title">📊 نسبة الإنجاز</div>
+      <div id="streakBadge" class="streak-badge" style="display:none;">
+        <span>🔥</span>
+        <span class="streak-num" id="streakNum">0</span>
+        <span>يوم متتالي</span>
+      </div>
+      <div class="progress-ring-wrap">
+        <svg class="ring-svg" width="90" height="90" viewBox="0 0 90 90">
+          <circle class="ring-bg" cx="45" cy="45" r="37"/>
+          <circle class="ring-fill" id="ringFill" cx="45" cy="45" r="37"
+            stroke-dasharray="232.5" stroke-dashoffset="232.5"/>
+        </svg>
+        <div class="ring-label" style="margin-top:-6px">
+          <span class="ring-num" id="ringPct">0%</span>
+          <span class="ring-sub">من 604 صفحة</span>
+        </div>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+    </div>
+
+    <!-- Settings -->
+    <div class="sb-section">
+      <div class="sb-title">⚙️ الإعدادات</div>
+      <label class="field-label">تاريخ البدء</label>
+      <input type="date" class="date-input" id="startDate" value="2025-01-06">
+      <button class="btn btn-g" onclick="regenerate()">🔄 توليد الخطة</button>
+      <button class="btn btn-blue" onclick="exportStats()">📥 تصدير الإحصائيات</button>
+      <button class="btn btn-o" onclick="window.print()">🖨️ طباعة</button>
+      <button class="btn btn-r" onclick="resetProgress()">🗑️ مسح التقدم</button>
+    </div>
+
+    <!-- Legend -->
+    <div class="sb-section">
+      <div class="sb-title">🎨 دليل الألوان</div>
+      <div class="legend-item"><div class="l-dot" style="background:#fff9c4;border:1.5px solid #fdd835"></div>يوم حفظ عادي</div>
+      <div class="legend-item"><div class="l-dot" style="background:#fffde7;border:1.5px solid #ffcc80"></div>مراجعة شهرية</div>
+      <div class="legend-item"><div class="l-dot" style="background:#e8f5e9;border:1.5px solid #80cbc4"></div>مراجعة ربعية</div>
+      <div class="legend-item"><div class="l-dot" style="background:#ede7f6;border:1.5px solid #b39ddb"></div>مراجعة سنوية</div>
+      <div class="legend-item"><div class="l-dot" style="background:#fce4ec;border:1.5px solid #f48fb1"></div>اكتمال الحفظ 🎉</div>
+      <div class="legend-item"><div class="l-dot" style="background:#f5f5f5;border:1.5px solid #e0e0e0"></div>إجازة الجمعة</div>
+    </div>
+
+    <!-- Month navigator -->
+    <div class="sb-section">
+      <div class="sb-title">📅 التنقل بين الأشهر</div>
+      <div class="month-list" id="monthList"></div>
+    </div>
+
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main id="main-content">
+    <!-- Tabs -->
+    <div class="tabs-wrap">
+      <button class="tab-btn active" onclick="switchTab('schedule',this)">📋 الجدول اليومي</button>
+      <button class="tab-btn" onclick="switchTab('grid',this)">🗂️ شبكة الصفحات</button>
+      <button class="tab-btn" onclick="switchTab('badges',this)">🏆 الأوسمة</button>
+    </div>
+
+    <!-- Tab: Schedule -->
+    <div class="tab-pane active" id="tab-schedule">
+      <div class="month-hdr" id="monthHdr">
+        <div class="mh-left">
+          <span class="mh-title" id="mhTitle">—</span>
+          <div class="mh-nav">
+            <button class="month-nav-btn" id="prevMonthBtn" onclick="prevMonth()" title="الشهر السابق">← السابق</button>
+            <button class="month-nav-btn" id="nextMonthBtn" onclick="nextMonth()" title="الشهر التالي">التالي →</button>
+          </div>
+        </div>
+        <div class="mh-pills" id="mhPills"></div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="min-width:100px">التاريخ</th>
+              <th style="min-width:80px">النوع</th>
+              <th>المهام اليومية</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: Page Grid -->
+    <div class="tab-pane" id="tab-grid">
+      <div class="pg-legend">
+        <div class="pgl"><div class="pgl-sw" style="background:#f5f5f5"></div>لم يُحفظ</div>
+        <div class="pgl"><div class="pgl-sw" style="background:#fff9c4;border-color:#fdd835"></div>محفوظ</div>
+        <div class="pgl"><div class="pgl-sw" style="background:#c8e6c9;border-color:#66bb6a"></div>محفوظ ومراجَع</div>
+      </div>
+      <div class="page-grid" id="pageGrid"></div>
+    </div>
+
+    <!-- Tab: Badges -->
+    <div class="tab-pane" id="tab-badges">
+      <div style="padding: 20px;">
+        <h2 style="margin-bottom: 20px; font-size: 1.3rem;">🏆 الأوسمة والإنجازات</h2>
+        <div id="badgesContainer"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== MODALS ===== -->
+<!-- Badges Modal -->
+<div id="badgesModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>🏆 الأوسمة والإنجازات</h2>
+      <button class="close-btn" onclick="closeModal('badgesModal')">&times;</button>
+    </div>
+    <div id="badgesModalBody" style="padding: 20px;">
+    </div>
+  </div>
+</div>
+
+<!-- Statistics Modal -->
+<div id="statsModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>📊 إحصائيات التقدم</h2>
+      <button class="close-btn" onclick="closeModal('statsModal')">&times;</button>
+    </div>
+    <div id="statsModalBody" style="padding: 20px;">
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA: QURAN PAGES → SURAH & JUZ  (Madinah Mushaf 604 pages)
+   ============================================================ */
+const JUZ_START = [1,22,42,62,82,102,121,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+
+// [startPage, surahNumber, surahName]
+const SURAH_DATA = [
+  [1,1,'الفاتحة'],[2,2,'البقرة'],[50,3,'آل عمران'],[77,4,'النساء'],
+  [106,5,'المائدة'],[128,6,'الأنعام'],[151,7,'الأعراف'],[177,8,'الأنفال'],
+  [187,9,'التوبة'],[208,10,'يونس'],[221,11,'هود'],[235,12,'يوسف'],
+  [249,13,'الرعد'],[255,14,'إبراهيم'],[262,15,'الحجر'],[267,16,'النحل'],
+  [282,17,'الإسراء'],[293,18,'الكهف'],[305,19,'مريم'],[312,20,'طه'],
+  [322,21,'الأنبياء'],[332,22,'الحج'],[342,23,'المؤمنون'],[350,24,'النور'],
+  [359,25,'الفرقان'],[367,26,'الشعراء'],[377,27,'النمل'],[385,28,'القصص'],
+  [396,29,'العنكبوت'],[404,30,'الروم'],[411,31,'لقمان'],[415,32,'السجدة'],
+  [418,33,'الأحزاب'],[428,34,'سبأ'],[434,35,'فاطر'],[440,36,'يس'],
+  [446,37,'الصافات'],[453,38,'ص'],[458,39,'الزمر'],[467,40,'غافر'],
+  [477,41,'فصلت'],[483,42,'الشورى'],[489,43,'الزخرف'],[496,44,'الدخان'],
+  [499,45,'الجاثية'],[502,46,'الأحقاف'],[507,47,'محمد'],[511,48,'الفتح'],
+  [515,49,'الحجرات'],[518,50,'ق'],[520,51,'الذاريات'],[523,52,'الطور'],
+  [526,53,'النجم'],[528,54,'القمر'],[531,55,'الرحمن'],[534,56,'الواقعة'],
+  [537,57,'الحديد'],[542,58,'المجادلة'],[545,59,'الحشر'],[549,60,'الممتحنة'],
+  [551,61,'الصف'],[553,62,'الجمعة'],[554,63,'المنافقون'],[556,64,'التغابن'],
+  [558,65,'الطلاق'],[560,66,'التحريم'],[562,67,'الملك'],[564,68,'القلم'],
+  [566,69,'الحاقة'],[568,70,'المعارج'],[570,71,'نوح'],[572,72,'الجن'],
+  [574,73,'المزمل'],[575,74,'المدثر'],[577,75,'القيامة'],[578,76,'الإنسان'],
+  [580,77,'المرسلات'],[582,78,'النبأ'],[584,79,'النازعات'],[585,80,'عبس'],
+  [586,81,'التكوير'],[587,82,'الانفطار'],[587,83,'المطففين'],[589,84,'الانشقاق'],
+  [590,85,'البروج'],[591,86,'الطارق'],[591,87,'الأعلى'],[592,88,'الغاشية'],
+  [593,89,'الفجر'],[594,90,'البلد'],[595,91,'الشمس'],[595,92,'الليل'],
+  [596,93,'الضحى'],[596,94,'الشرح'],[597,95,'التين'],[597,96,'العلق'],
+  [598,97,'القدر'],[598,98,'البينة'],[599,99,'الزلزلة'],[599,100,'العاديات'],
+  [600,101,'القارعة'],[600,102,'التكاثر'],[601,103,'العصر'],[601,104,'الهمزة'],
+  [601,105,'الفيل'],[602,106,'قريش'],[602,107,'الماعون'],[602,108,'الكوثر'],
+  [603,109,'الكافرون'],[603,110,'النصر'],[603,111,'المسد'],[604,112,'الإخلاص'],
+  [604,113,'الفلق'],[604,114,'الناس']
+];
+
+// Build lookup: page → {juz, surah}
+const PAGE_INFO = {};
+(function(){
+  // Juz
+  for(let p=1;p<=604;p++){
+    let juz=1;
+    for(let j=0;j<JUZ_START.length;j++){
+      if(p>=JUZ_START[j]) juz=j+1; else break;
+    }
+    PAGE_INFO[p]={juz, surah:''};
+  }
+  // Surah
+  let curSurah='';
+  for(let p=1;p<=604;p++){
+    // Check if any surah starts here
+    let found=null;
+    for(let i=SURAH_DATA.length-1;i>=0;i--){
+      if(SURAH_DATA[i][0]<=p){ found=SURAH_DATA[i]; break; }
+    }
+    if(found) curSurah=found[2];
+    if(PAGE_INFO[p]) PAGE_INFO[p].surah=curSurah;
+  }
+})();
+
+function getPageInfo(p){
+  return PAGE_INFO[p] || {juz:'-',surah:'—'};
+}
+
+/* ============================================================
+   CONSTANTS
+   ============================================================ */
+const TOTAL_PAGES=604;
+const DAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+let schedule=[];
+let currentYear=0, currentMonth=0;
+let monthList=[];
+let achievementSystem = null;
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+function toggleDarkMode() {
+  const isDark = document.documentElement.classList.toggle('dark-mode');
+  localStorage.setItem('qplan2_darkMode', isDark ? '1' : '0');
+  updateDarkModeButton();
+}
+
+function updateDarkModeButton() {
+  const btn = document.getElementById('darkModeBtn');
+  const isDark = document.documentElement.classList.contains('dark-mode');
+  btn.textContent = isDark ? '☀️' : '🌙';
+}
+
+function initDarkMode() {
+  const isDark = localStorage.getItem('qplan2_darkMode') === '1';
+  if (isDark) {
+    document.documentElement.classList.add('dark-mode');
+  }
+  updateDarkModeButton();
+}
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+function toggleNotifications() {
+  if ('Notification' in window) {
+    if (Notification.permission === 'granted') {
+      const isEnabled = localStorage.getItem('qplan2_notif') === '1';
+      localStorage.setItem('qplan2_notif', isEnabled ? '0' : '1');
+      updateNotificationButton();
+      if (!isEnabled) {
+        showNotification('تم تفعيل التنبيهات', 'سيتم إرسال تنبيه يومي في الساعة 8 صباحاً');
+      }
+    } else if (Notification.permission !== 'denied') {
+      Notification.requestPermission().then(permission => {
+        if (permission === 'granted') {
+          localStorage.setItem('qplan2_notif', '1');
+          updateNotificationButton();
+          showNotification('تم تفعيل التنبيهات', 'سيتم إرسال تنبيه يومي في الساعة 8 صباحاً');
+        }
+      });
+    }
+  }
+}
+
+function updateNotificationButton() {
+  const btn = document.getElementById('notificationBtn');
+  const isEnabled = localStorage.getItem('qplan2_notif') === '1';
+  btn.style.opacity = isEnabled ? '1' : '0.5';
+}
+
+function showNotification(title, body) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification(title, {
+      body: body,
+      icon: '📖',
+      badge: '📖'
+    });
+  }
+}
+
+/* ============================================================
+   SURAH SEARCH
+   ============================================================ */
+function setupSurahSearch() {
+  const searchInput = document.getElementById('surahSearch');
+  searchInput.addEventListener('input', (e) => {
+    const query = e.target.value.trim();
+    const resultsDiv = document.getElementById('searchResults');
+    
+    if (!query) {
+      resultsDiv.innerHTML = '';
+      return;
+    }
+    
+    const results = SURAH_DATA.filter(s => 
+      s[2].includes(query) || s[1].toString().includes(query)
+    );
+    
+    if (results.length === 0) {
+      resultsDiv.innerHTML = '<div style="padding:8px;color:var(--txt3);font-size:0.78rem;">لم يتم العثور على نتائج</div>';
+      return;
+    }
+    
+    resultsDiv.innerHTML = results.map(s => {
+      const [startPage, surahNum, surahName] = s;
+      const endPage = SURAH_DATA[SURAH_DATA.indexOf(s) + 1]?.[0] - 1 || 604;
+      const pageInfo = getPageInfo(startPage);
+      
+      return `<div class="search-result-item" onclick="selectSurah(${startPage}, ${endPage}, '${surahName}')">
+        <div class="surah-name">${surahNum}. ${surahName}</div>
+        <div class="surah-info">الصفحات ${startPage}–${endPage} · الجزء ${pageInfo.juz}</div>
+      </div>`;
+    }).join('');
+  });
+}
+
+function selectSurah(startPage, endPage, surahName) {
+  const searchInput = document.getElementById('surahSearch');
+  searchInput.value = '';
+  document.getElementById('searchResults').innerHTML = '';
+  
+  // Scroll to the first page of the surah
+  const pageInfo = getPageInfo(startPage);
+  alert(`سورة ${surahName}\nالصفحات: ${startPage}–${endPage}\nالجزء: ${pageInfo.juz}`);
+}
+
+/* ============================================================
+   DATE HELPERS
+   ============================================================ */
+function getKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function getMK(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+function clone(d){return new Date(d.getTime())}
+
+function lastNWork(y,m,n){
+  const ld=new Date(y,m+1,0).getDate(), r=[];
+  for(let d=ld;d>=1&&r.length<n;d--){if(new Date(y,m,d).getDay()!==5)r.unshift(d);}
+  return r;
+}
+function firstNWork(y,m,n){
+  const ld=new Date(y,m+1,0).getDate(), r=[];
+  for(let d=1;d<=ld&&r.length<n;d++){if(new Date(y,m,d).getDay()!==5)r.push(d);}
+  return r;
+}
+
+/* ============================================================
+   SPECIAL DAYS
+   ============================================================ */
+function buildSpecial(sy,ey){
+  const mo=new Set(), qu=new Set(), an=new Set();
+  for(let y=sy;y<=ey+1;y++){
+    for(let m=0;m<12;m++){
+      lastNWork(y,m,2).forEach(d=>mo.add(getKey(new Date(y,m,d))));
+      if(m===11){
+        for(let d=18;d<=31;d++){
+          const dt=new Date(y,11,d);
+          if(dt.getDay()!==5){const k=getKey(dt);an.add(k);mo.delete(k);}
+        }
+      }
+      if(m===3||m===6||m===9){
+        firstNWork(y,m,3).forEach(d=>{
+          const k=getKey(new Date(y,m,d));qu.add(k);mo.delete(k);
+        });
+      }
+    }
+  }
+  return{mo,qu,an};
+}
+
+/* ============================================================
+   SCHEDULE GENERATION
+   ============================================================ */
+function generateSchedule(startStr){
+  let start=new Date(startStr);
+  while(start.getDay()===5) start.setDate(start.getDate()+1);
+  const end=clone(start); end.setFullYear(end.getFullYear()+3); end.setMonth(end.getMonth()+2);
+
+  const{mo,qu,an}=buildSpecial(start.getFullYear(),end.getFullYear());
+
+  // Quarterly groups
+  const sqArr=[...qu].sort();
+  const qGroups=[];
+  for(let i=0;i<sqArr.length;i+=3) qGroups.push(sqArr.slice(i,i+3));
+  const qInfo={};
+  let qCur=1;
+  qGroups.forEach(grp=>{
+    const bEnd=Math.min(qCur+62,TOTAL_PAGES);
+    const bLen=bEnd-qCur+1;
+    const ppd=Math.ceil(bLen/grp.length);
+    grp.forEach((k,i)=>{
+      const ps=qCur+i*ppd, pe=Math.min(ps+ppd-1,bEnd);
+      if(ps<=TOTAL_PAGES) qInfo[k]={dn:i+1,td:grp.length,pf:ps,pt:pe,bs:qCur,be:bEnd};
+    });
+    qCur+=63; if(qCur>TOTAL_PAGES) qCur=1;
+  });
+
+  const res=[];
+  let np=1;
+  const byM={}, byY={};
+  let dt=clone(start);
+
+  while(dt<=end){
+    const k=getKey(dt), dow=dt.getDay(), mk=getMK(dt), yk=String(dt.getFullYear());
+    if(!byM[mk])byM[mk]=[];
+    if(!byY[yk])byY[yk]=[];
+
+    const day={date:clone(dt),key:k,dow,dayName:DAYS_AR[dow],isFri:dow===5,
+               type:'fri',mem:null,rev:null,mk,yk};
+
+    if(dow!==5){
+      if(an.has(k)){
+        const pp=[...(byY[yk]||[])];
+        day.type='annual';
+        day.rev={t:'annual',lbl:'مراجعة سنوية شاملة',pf:pp[0]||0,pt:pp[pp.length-1]||0,cnt:pp.length};
+      } else if(qu.has(k)&&qInfo[k]){
+        const qi=qInfo[k];
+        day.type='quarterly';
+        day.rev={t:'quarterly',lbl:`مراجعة ربعية · يوم ${qi.dn}/${qi.td}`,pf:qi.pf,pt:qi.pt,cnt:qi.pt-qi.pf+1};
+      } else if(mo.has(k)){
+        const pp=[...(byM[mk]||[])];
+        day.type='monthly';
+        day.rev={t:'monthly',lbl:'مراجعة شهرية',pf:pp[0]||0,pt:pp[pp.length-1]||0,cnt:pp.length};
+      } else if(np<=TOTAL_PAGES){
+        day.type='normal';
+        day.mem={page:np};
+        if(np>1){
+          const rf=Math.max(1,np-5), rt=np-1;
+          day.rev={t:'daily',lbl:rf===rt?`مراجعة ص ${rf}`:`مراجعة ص ${rf}–${rt}`,pf:rf,pt:rt,cnt:rt-rf+1};
+        }
+        byM[mk].push(np); byY[yk].push(np); np++;
+      } else {
+        day.type='complete';
+        day.rev={t:'complete',lbl:'🎉 اكتمل الحفظ — مراجعة حرة',pf:1,pt:TOTAL_PAGES,cnt:TOTAL_PAGES};
+      }
+    }
+    res.push(day);
+    dt.setDate(dt.getDate()+1);
+  }
+  return res;
+}
+
+/* ============================================================
+   STORAGE
+   ============================================================ */
+const LS_PFX='qplan2_';
+function ck(k){return LS_PFX+k}
+function sv(k,v){try{localStorage.setItem(ck(k),v?'1':'0')}catch(e){}}
+function ld(k){try{return localStorage.getItem(ck(k))==='1'}catch(e){return false}}
+function resetProgress(){
+  if(!confirm('هل تريد مسح كل بيانات التقدم؟'))return;
+  try{Object.keys(localStorage).filter(x=>x.startsWith(LS_PFX)&&!x.includes('darkMode')&&!x.includes('notif')&&!x.includes('badges')).forEach(x=>localStorage.removeItem(x))}catch(e){}
+  renderMonth(); updateStats(); renderGrid();
+}
+function onCb(k,v){sv(k,v); updateStats(); renderGrid();}
+
+/* ============================================================
+   PAGE CHIP HTML
+   ============================================================ */
+function makeChip(p, cls){
+  if(!p||p<1) return '';
+  const inf=getPageInfo(p);
+  return `<span class="chip ${cls}">
+    <span>ص ${p}</span>
+    <span class="chip-s">${inf.surah} · ج${inf.juz}</span>
+  </span>`;
+}
+function makeRangeChip(pf,pt,cls){
+  if(!pf||!pt||pf<1) return '';
+  const i1=getPageInfo(pf), i2=getPageInfo(pt);
+  const surahTxt = i1.surah===i2.surah ? i1.surah : `${i1.surah}–${i2.surah}`;
+  const juzTxt   = i1.juz===i2.juz ? `ج${i1.juz}` : `ج${i1.juz}–${i2.juz}`;
+  return `<span class="chip ${cls}">
+    <span>ص ${pf}${pt!==pf?'–'+pt:''}</span>
+    <span class="chip-s">${surahTxt} · ${juzTxt}</span>
+  </span>`;
+}
+
+/* ============================================================
+   RENDER MONTH
+   ============================================================ */
+function renderMonth(){
+  updateMonthNavButtons();
+  const tbody=document.getElementById('tableBody');
+  tbody.innerHTML='';
+  const days=schedule.filter(d=>d.date.getFullYear()===currentYear&&d.date.getMonth()===currentMonth);
+  if(!days.length){
+    tbody.innerHTML='<tr><td colspan="3" style="text-align:center;color:#999;padding:20px;">لا توجد بيانات</td></tr>';
+    return;
+  }
+
+  // Month header
+  const memDays=days.filter(d=>d.mem).length;
+  const revDays=days.filter(d=>d.rev&&!d.isFri).length;
+  const friDays=days.filter(d=>d.isFri).length;
+  let fp=null,lp=null;
+  days.forEach(d=>{if(d.mem){if(!fp)fp=d.mem.page;lp=d.mem.page;}});
+  const fi=fp?getPageInfo(fp):null, li=lp?getPageInfo(lp):null;
+  document.getElementById('mhTitle').textContent=`${MONTHS_AR[currentMonth]} ${currentYear}`;
+  document.getElementById('mhPills').innerHTML=
+    `<span class="mh-pill green">📖 حفظ: ${memDays} يوم</span>
+     <span class="mh-pill green">✅ مراجعة: ${revDays} يوم</span>
+     <span class="mh-pill orange">🌙 إجازة: ${friDays} يوم</span>
+     ${fp?`<span class="mh-pill blue">📄 الصفحات ${fp}–${lp||fp}</span>`:''}
+     ${fi?`<span class="mh-pill blue">سورة ${fi.surah}${li&&li.surah!==fi.surah?' – '+li.surah:''}</span>`:''}
+     ${fi?`<span class="mh-pill blue">الجزء ${fi.juz}${li&&li.juz!==fi.juz?' – '+li.juz:''}</span>`:''}`;
+
+  // Rows
+  days.forEach(day=>{
+    const tr=document.createElement('tr');
+    const rowCls={fri:'rf',normal:'rn',monthly:'rm',quarterly:'rq',annual:'ra',complete:'rc'}[day.type]||'rn';
+    tr.className=rowCls;
+
+    // Date
+    const dStr=day.date.toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'});
+    const tdDate=`<td class="td-date"><div class="date-day">${day.dayName}</div><div class="date-num">${dStr}</div></td>`;
+
+    // Type
+    const tbMap={fri:'tb-f بِإِجَازَة 🌙',normal:'tb-n حفظ 📖',monthly:'tb-m شهري 📋',quarterly:'tb-q ربعي 📗',annual:'tb-a سنوي 📘',complete:'tb-c مكتمل 🌟'};
+    const tbRaw=(tbMap[day.type]||'tb-n حفظ 📖').split(' ');
+    const tbCls=tbRaw[0], tbTxt=tbRaw.slice(1).join(' ');
+    const tdType=`<td class="td-type"><span class="type-b ${tbCls}">${tbTxt}</span></td>`;
+
+    // Activities
+    let acts='<div class="act-list">';
+    if(day.isFri){
+      acts+=`<div class="act-fri">🌙 يوم الجمعة — إجازة أسبوعية</div>`;
+    } else {
+      if(day.mem){
+        const mck=day.key+'_m', chk=ld(mck)?'checked':'';
+        const p=day.mem.page;
+        acts+=`<div class="act-row act-mem">
+          <input type="checkbox" class="cb" id="${mck}" ${chk} onchange="onCb('${day.key}_m',this.checked)">
+	          <label for="${mck}" class="act-label"><strong>✍️ حفظ</strong> الصفحة</label>
+	          ${makeChip(p,'chip-mem')}
+	          <button class="voice-btn" onclick="if(typeof QuranPageViewer !== 'undefined') { new QuranPageViewer().showPageModal(${p}, '${getPageInfo(p).surah}') }" title="تسجيل صوتي">🎤</button>
+	        </div>`;
+      }
+      if(day.rev){
+        const rv=day.rev;
+        const rck=day.key+'_r', chk=ld(rck)?'checked':'';
+        let acls='act-rev', chipCls='chip-rev';
+        if(rv.t==='monthly'){acls='act-rm';chipCls='chip-rm';}
+        else if(rv.t==='quarterly'){acls='act-rq';chipCls='chip-rq';}
+        else if(rv.t==='annual'){acls='act-ra';chipCls='chip-ra';}
+        else if(rv.t==='complete'){acls='act-rc';chipCls='chip-ra';}
+        const icon={daily:'🔁',monthly:'📋',quarterly:'📗',annual:'📘',complete:'🌟'}[rv.t]||'🔁';
+        const chipHTML = rv.pf && rv.pt
+          ? (rv.pf===rv.pt ? makeChip(rv.pf,chipCls) : makeRangeChip(rv.pf,rv.pt,chipCls))
+          : '';
+        acts+=`<div class="act-row ${acls}">
+          <input type="checkbox" class="cb" id="${rck}" ${chk} onchange="onCb('${day.key}_r',this.checked)">
+          <label for="${rck}" class="act-label">${icon} <strong>مراجعة:</strong> ${rv.lbl}</label>
+          ${chipHTML}
+        </div>`;
+      }
+      if(!day.mem&&!day.rev){
+        acts+=`<div class="act-fri">لا توجد مهام مجدولة</div>`;
+      }
+    }
+    acts+='</div>';
+    const tdAct=`<td class="td-act">${acts}</td>`;
+
+    tr.innerHTML=tdDate+tdType+tdAct;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ============================================================
+   RENDER PAGE GRID
+   ============================================================ */
+function renderGrid(){
+  const grid=document.getElementById('pageGrid');
+  const memSet=new Set(), revSet=new Set();
+  schedule.forEach(d=>{
+    if(d.isFri) return;
+    if(d.mem && ld(d.key+'_m')) memSet.add(d.mem.page);
+    if(d.rev && d.rev.t==='daily' && ld(d.key+'_r')){
+      for(let p=d.rev.pf;p<=d.rev.pt;p++) revSet.add(p);
+    }
+  });
+  let html='';
+  for(let p=1;p<=TOTAL_PAGES;p++){
+    const inf=getPageInfo(p);
+    let cls='', title=`ص${p} · ${inf.surah} · ج${inf.juz}`;
+    const m=memSet.has(p), r=revSet.has(p);
+    if(m&&r){cls='pb'; title+=' ✓ محفوظ ومراجَع';}
+    else if(m){cls='pm'; title+=' ✓ محفوظ';}
+    else if(r){cls='pr'; title+=' مراجَع';}
+    html+=`<div class="pg ${cls}" title="${title}" onclick="if(typeof QuranPageViewer !== 'undefined') { new QuranPageViewer().showPageModal(${p}, '${inf.surah}') }">
+      <span class="pn">${p}</span>
+      <span class="ps">${inf.surah}</span>
+    </div>`;
+  }
+  grid.innerHTML=html;
+}
+
+/* ============================================================
+   STATS & STREAK
+   ============================================================ */
+function updateStats(){
+  let memPgs=0, totCbs=0, doCbs=0;
+  const seen=new Set();
+  schedule.forEach(d=>{
+    if(d.isFri) return;
+    if(d.mem){totCbs++; if(ld(d.key+'_m')){doCbs++;if(!seen.has(d.mem.page)){seen.add(d.mem.page);memPgs++;}}}
+    if(d.rev){totCbs++; if(ld(d.key+'_r')) doCbs++;}
+  });
+
+  const pct=Math.round((memPgs/TOTAL_PAGES)*100);
+  document.getElementById('ringPct').textContent=pct+'%';
+  const offset=232.5 - (232.5 * pct/100);
+  document.getElementById('ringFill').style.strokeDashoffset=offset;
+
+  document.getElementById('statGrid').innerHTML=
+    `<div class="stat-pill"><div class="n">${memPgs}</div><div class="l">صفحة محفوظة</div></div>
+     <div class="stat-pill"><div class="n">${TOTAL_PAGES-memPgs}</div><div class="l">متبقية</div></div>
+     <div class="stat-pill"><div class="n">${doCbs}</div><div class="l">مهام منجزة</div></div>
+     <div class="stat-pill"><div class="n">${totCbs}</div><div class="l">إجمالي المهام</div></div>`;
+  
+  // Update streak
+  updateStreak();
+  
+  // Check for achievements
+  if (achievementSystem) {
+    const streak = calculateStreak();
+    const newBadges = achievementSystem.checkAndUnlockBadges(memPgs, streak);
+    
+    // Check milestones
+    checkMilestones(memPgs, TOTAL_PAGES);
+  }
+}
+
+function updateStreak() {
+  let streak = 0;
+  const today = new Date();
+  let checkDate = clone(today);
+  
+  while (true) {
+    const key = getKey(checkDate);
+    const daySchedule = schedule.find(d => d.key === key);
+    
+    if (!daySchedule || daySchedule.isFri) {
+      checkDate.setDate(checkDate.getDate() - 1);
+      continue;
+    }
+    
+    let completed = false;
+    if (daySchedule.mem && ld(key + '_m')) {
+      completed = true;
+    }
+    if (daySchedule.rev && ld(key + '_r')) {
+      completed = true;
+    }
+    
+    if (!completed) break;
+    
+    streak++;
+    checkDate.setDate(checkDate.getDate() - 1);
+  }
+  
+  const streakBadge = document.getElementById('streakBadge');
+  if (streak > 0) {
+    document.getElementById('streakNum').textContent = streak;
+    streakBadge.style.display = 'flex';
+  } else {
+    streakBadge.style.display = 'none';
+  }
+}
+
+function calculateStreak() {
+  let streak = 0;
+  const today = new Date();
+  let checkDate = clone(today);
+  
+  while (true) {
+    const key = getKey(checkDate);
+    const daySchedule = schedule.find(d => d.key === key);
+    
+    if (!daySchedule || daySchedule.isFri) {
+      checkDate.setDate(checkDate.getDate() - 1);
+      continue;
+    }
+    
+    let completed = false;
+    if (daySchedule.mem && ld(key + '_m')) {
+      completed = true;
+    }
+    if (daySchedule.rev && ld(key + '_r')) {
+      completed = true;
+    }
+    
+    if (!completed) break;
+    
+    streak++;
+    checkDate.setDate(checkDate.getDate() - 1);
+  }
+  
+  return streak;
+}
+
+/* ============================================================
+   ACHIEVEMENTS & BADGES
+   ============================================================ */
+const BADGES = {
+  FIRST_PAGE: {id: 'first_page', name: 'البداية المباركة', description: 'حفظ أول صفحة من القرآن', icon: '🌟'},
+  FIRST_JUZ: {id: 'first_juz', name: 'إتمام الجزء الأول', description: 'حفظ 20 صفحة', icon: '📖'},
+  QUARTER: {id: 'quarter', name: 'ربع المصحف', description: 'حفظ 151 صفحة', icon: '📗'},
+  HALF: {id: 'half', name: 'نصف المصحف', description: 'حفظ 302 صفحة', icon: '📕'},
+  THREE_QUARTER: {id: 'three_quarter', name: 'ثلاثة أرباع', description: 'حفظ 453 صفحة', icon: '📙'},
+  COMPLETE: {id: 'complete', name: 'حافظ القرآن', description: 'حفظ المصحف كاملاً', icon: '👑'},
+  WEEK_STREAK: {id: 'week_streak', name: 'أسبوع متتالي', description: 'الالتزام 7 أيام متتالية', icon: '🔥'},
+};
+
+function showBadgesModal() {
+  const modal = document.getElementById('badgesModal');
+  const body = document.getElementById('badgesModalBody');
+  
+  let memPgs = 0;
+  const seen = new Set();
+  schedule.forEach(d => {
+    if (d.isFri) return;
+    if (d.mem && ld(d.key + '_m')) {
+      if (!seen.has(d.mem.page)) {
+        seen.add(d.mem.page);
+        memPgs++;
+      }
+    }
+  });
+  
+  const streak = calculateStreak();
+  const unlockedBadges = JSON.parse(localStorage.getItem('qplan2_badges') || '[]');
+  
+  let html = '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">';
+  
+  Object.values(BADGES).forEach(badge => {
+    const isUnlocked = unlockedBadges.includes(badge.id);
+    const opacity = isUnlocked ? '1' : '0.4';
+    
+    html += `
+      <div style="background: var(--bg); padding: 15px; border-radius: var(--rad-s); text-align: center; opacity: ${opacity}; border: 2px solid ${isUnlocked ? 'var(--g3)' : 'var(--border)'};">
+        <div style="font-size: 2rem; margin-bottom: 8px;">${badge.icon}</div>
+        <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 4px;">${badge.name}</div>
+        <div style="font-size: 0.8rem; color: var(--txt3);">${badge.description}</div>
+        ${isUnlocked ? '<div style="margin-top: 8px; color: var(--g2); font-weight: 700;">✓ محصل عليه</div>' : ''}
+      </div>
+    `;
+  });
+  
+  html += '</div>';
+  body.innerHTML = html;
+  modal.classList.add('show');
+}
+
+function showStatsModal() {
+  let memPgs = 0;
+  let totCbs = 0, doCbs = 0;
+  const seen = new Set();
+  schedule.forEach(d => {
+    if (d.isFri) return;
+    if (d.mem) {
+      totCbs++;
+      if (ld(d.key + '_m')) {
+        doCbs++;
+        if (!seen.has(d.mem.page)) {
+          seen.add(d.mem.page);
+          memPgs++;
+        }
+      }
+    }
+    if (d.rev) {
+      totCbs++;
+      if (ld(d.key + '_r')) doCbs++;
+    }
+  });
+  
+  const percentage = Math.round((memPgs / TOTAL_PAGES) * 100);
+  const completionRate = Math.round((doCbs / totCbs) * 100);
+  const streak = calculateStreak();
+  const pagesPerDay = (memPgs / Math.max(doCbs, 1)).toFixed(2);
+  const daysRemaining = Math.ceil((TOTAL_PAGES - memPgs) / pagesPerDay);
+  const estimatedCompletion = new Date();
+  estimatedCompletion.setDate(estimatedCompletion.getDate() + daysRemaining);
+  
+  const modal = document.getElementById('statsModal');
+  const body = document.getElementById('statsModalBody');
+  
+  body.innerHTML = `
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+      <div style="background: var(--bg); padding: 15px; border-radius: var(--rad-s); text-align: center;">
+        <div style="font-size: 1.8rem; font-weight: 700; color: var(--g2);">${percentage}%</div>
+        <div style="font-size: 0.9rem; color: var(--txt3);">نسبة الإنجاز</div>
+      </div>
+      <div style="background: var(--bg); padding: 15px; border-radius: var(--rad-s); text-align: center;">
+        <div style="font-size: 1.8rem; font-weight: 700; color: var(--g2);">${streak}</div>
+        <div style="font-size: 0.9rem; color: var(--txt3);">يوم متتالي 🔥</div>
+      </div>
+      <div style="background: var(--bg); padding: 15px; border-radius: var(--rad-s); text-align: center;">
+        <div style="font-size: 1.8rem; font-weight: 700; color: var(--g2);">${memPgs}</div>
+        <div style="font-size: 0.9rem; color: var(--txt3);">صفحة محفوظة</div>
+      </div>
+      <div style="background: var(--bg); padding: 15px; border-radius: var(--rad-s); text-align: center;">
+        <div style="font-size: 1.8rem; font-weight: 700; color: var(--g2);">${completionRate}%</div>
+        <div style="font-size: 0.9rem; color: var(--txt3);">معدل الالتزام</div>
+      </div>
+    </div>
+    
+    <div style="background: var(--bg); padding: 15px; border-radius: var(--rad-s); margin-bottom: 20px;">
+      <div style="font-weight: 700; margin-bottom: 10px;">📈 معدل التقدم</div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem;">
+        <span>صفحات في اليوم:</span>
+        <span style="font-weight: 700;">${pagesPerDay}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem;">
+        <span>الأيام المتبقية:</span>
+        <span style="font-weight: 700;">${daysRemaining} يوم</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+        <span>التاريخ المتوقع:</span>
+        <span style="font-weight: 700;">${estimatedCompletion.toLocaleDateString('ar-EG')}</span>
+      </div>
+    </div>
+  `;
+  
+  modal.classList.add('show');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.remove('show');
+}
+
+function checkMilestones(memPgs, totalPages) {
+  const milestones = [20, 50, 100, 151, 200, 302, 453, 604];
+  const lastMilestone = parseInt(localStorage.getItem('qplan2_lastMilestone') || '0');
+
+  for (let milestone of milestones) {
+    if (memPgs >= milestone && lastMilestone < milestone) {
+      const percentage = Math.round((milestone / totalPages) * 100);
+      showMilestoneNotification(milestone, percentage);
+      localStorage.setItem('qplan2_lastMilestone', milestone.toString());
+      triggerConfetti();
+      break;
+    }
+  }
+}
+
+function showMilestoneNotification(pages, percentage) {
+  const notification = document.createElement('div');
+  notification.style.cssText = `
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    z-index: 10000;
+    animation: slideIn 0.5s ease;
+    font-family: 'Cairo', sans-serif;
+    max-width: 300px;
+  `;
+
+  notification.innerHTML = `
+    <div style="font-size: 1.5rem; margin-bottom: 10px;">🎯</div>
+    <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 5px;">تم الوصول إلى ${pages} صفحة!</div>
+    <div style="font-size: 0.9rem; opacity: 0.9;">لقد أكملت ${percentage}% من المصحف الشريف</div>
+  `;
+
+  document.body.appendChild(notification);
+
+  setTimeout(() => {
+    notification.style.animation = 'slideOut 0.5s ease';
+    setTimeout(() => notification.remove(), 500);
+  }, 5000);
+}
+
+function triggerConfetti() {
+  const confettiCount = 50;
+  const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7'];
+
+  for (let i = 0; i < confettiCount; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    confetti.style.left = Math.random() * window.innerWidth + 'px';
+    confetti.style.top = '-10px';
+    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.width = (Math.random() * 10 + 5) + 'px';
+    confetti.style.height = (Math.random() * 10 + 5) + 'px';
+    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+    confetti.style.opacity = Math.random() * 0.7 + 0.3;
+    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+
+    document.body.appendChild(confetti);
+
+    setTimeout(() => confetti.remove(), 4000);
+  }
+}
+
+function exportStats() {
+  let memPgs = 0;
+  let totCbs = 0, doCbs = 0;
+  const seen = new Set();
+  schedule.forEach(d => {
+    if (d.isFri) return;
+    if (d.mem) {
+      totCbs++;
+      if (ld(d.key + '_m')) {
+        doCbs++;
+        if (!seen.has(d.mem.page)) {
+          seen.add(d.mem.page);
+          memPgs++;
+        }
+      }
+    }
+    if (d.rev) {
+      totCbs++;
+      if (ld(d.key + '_r')) doCbs++;
+    }
+  });
+  
+  const percentage = Math.round((memPgs / TOTAL_PAGES) * 100);
+  const completionRate = Math.round((doCbs / totCbs) * 100);
+  const streak = calculateStreak();
+
+  const stats = `
+خطة حفظ القرآن الكريم - تقرير التقدم
+=====================================
+
+تاريخ التقرير: ${new Date().toLocaleDateString('ar-EG')}
+
+📊 الإحصائيات الرئيسية:
+- نسبة الإنجاز: ${percentage}%
+- عدد الصفحات المحفوظة: ${memPgs} من ${TOTAL_PAGES}
+- معدل الالتزام: ${completionRate}%
+- الأيام المتتالية: ${streak} يوم 🔥
+
+📈 التفاصيل:
+- المهام المنجزة: ${doCbs} من ${totCbs}
+- الصفحات المتبقية: ${TOTAL_PAGES - memPgs}
+
+تم إنشاء التقرير بواسطة تطبيق خطة حفظ القرآن الكريم
+  `;
+
+  const blob = new Blob([stats], { type: 'text/plain;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `quran-progress-${new Date().toISOString().split('T')[0]}.txt`;
+  link.click();
+}
+
+/* ============================================================
+   UI HELPERS
+   ============================================================ */
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(id==='grid') renderGrid();
+  if(id==='badges') renderBadgesTab();
+}
+
+function renderBadgesTab() {
+  const container = document.getElementById('badgesContainer');
+  const unlockedBadges = JSON.parse(localStorage.getItem('qplan2_badges') || '[]');
+  
+  let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;">';
+  
+  Object.values(BADGES).forEach(badge => {
+    const isUnlocked = unlockedBadges.includes(badge.id);
+    const opacity = isUnlocked ? '1' : '0.3';
+    
+    html += `
+      <div style="background: var(--bg); padding: 20px; border-radius: var(--rad); text-align: center; opacity: ${opacity}; border: 2px solid ${isUnlocked ? 'var(--g3)' : 'var(--border)'}; transition: all 0.2s;">
+        <div style="font-size: 3rem; margin-bottom: 10px;">${badge.icon}</div>
+        <div style="font-weight: 700; font-size: 1rem; margin-bottom: 5px;">${badge.name}</div>
+        <div style="font-size: 0.85rem; color: var(--txt3); margin-bottom: 10px;">${badge.description}</div>
+        ${isUnlocked ? '<div style="color: var(--g2); font-weight: 700; font-size: 0.9rem;">✓ محصل عليه</div>' : '<div style="color: var(--txt3); font-size: 0.85rem;">قيد الانتظار</div>'}
+      </div>
+    `;
+  });
+  
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const ov=document.getElementById('sidebar-overlay');
+  sb.classList.toggle('open');
+  if(ov) ov.classList.toggle('open');
+}
+
+function regenerate(){
+  const d=document.getElementById('startDate').value;
+  if(!d)return;
+  localStorage.setItem('qplan2_start',d);
+  init();
+}
+
+function selectMonth(mk, fromNavBtn=false){
+  const[y,m]=mk.split('-').map(Number);
+  currentYear=y; currentMonth=m-1;
+  renderMonthList();
+  renderMonth();
+  if(!fromNavBtn && window.innerWidth<=992) toggleSidebar();
+}
+
+function getMonthList(){
+  const mks=new Set();
+  schedule.forEach(d=>mks.add(d.mk));
+  return [...mks].sort();
+}
+
+function getCurrentMonthKey(){
+  return `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
+}
+
+function prevMonth(){
+  const mks=getMonthList();
+  const cur=getCurrentMonthKey();
+  const idx=mks.indexOf(cur);
+  if(idx>0){
+    selectMonth(mks[idx-1], true);
+  }
+}
+
+function nextMonth(){
+  const mks=getMonthList();
+  const cur=getCurrentMonthKey();
+  const idx=mks.indexOf(cur);
+  if(idx<mks.length-1){
+    selectMonth(mks[idx+1], true);
+  }
+}
+
+function updateMonthNavButtons(){
+  const mks=getMonthList();
+  const cur=getCurrentMonthKey();
+  const idx=mks.indexOf(cur);
+  const prevBtn=document.getElementById('prevMonthBtn');
+  const nextBtn=document.getElementById('nextMonthBtn');
+  if(prevBtn) prevBtn.disabled=idx<=0;
+  if(nextBtn) nextBtn.disabled=idx>=mks.length-1;
+}
+
+function renderMonthList(){
+  const list=document.getElementById('monthList');
+  list.innerHTML='';
+  const mks=new Set();
+  schedule.forEach(d=>mks.add(d.mk));
+  const arr=[...mks].sort();
+  arr.forEach(mk=>{
+    const[y,m]=mk.split('-').map(Number);
+    const div=document.createElement('div');
+    div.className='month-item'+(y===currentYear&&m-1===currentMonth?' active':'');
+    div.innerHTML=`<span>${MONTHS_AR[m-1]} ${y}</span>`;
+    div.onclick=()=>selectMonth(mk);
+    list.appendChild(div);
+  });
+  updateMonthNavButtons();
+}
+
+window.onclick = function(event) {
+  const badgesModal = document.getElementById('badgesModal');
+  const statsModal = document.getElementById('statsModal');
+  if (event.target === badgesModal) {
+    badgesModal.classList.remove('show');
+  }
+  if (event.target === statsModal) {
+    statsModal.classList.remove('show');
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  initDarkMode();
+  updateNotificationButton();
+  
+  let start=localStorage.getItem('qplan2_start') || '2025-01-06';
+  document.getElementById('startDate').value=start;
+  schedule=generateSchedule(start);
+  
+  const now=new Date();
+  const nowMK=getMK(now);
+  const exists=schedule.find(d=>d.mk===nowMK);
+  if(exists){
+    currentYear=now.getFullYear(); currentMonth=now.getMonth();
+  } else {
+    currentYear=schedule[0].date.getFullYear(); currentMonth=schedule[0].date.getMonth();
+  }
+  
+  renderMonthList();
+  renderMonth();
+  updateStats();
+  renderGrid();
+  setupSurahSearch();
+  
+  // Initialize achievements system
+  achievementSystem = new AchievementSystem();
+}
+
+// Minimal AchievementSystem class for badge management
+class AchievementSystem {
+  constructor() {
+    this.unlockedBadges = this.loadBadges();
+  }
+
+  loadBadges() {
+    try {
+      const stored = localStorage.getItem('qplan2_badges');
+      return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  saveBadges() {
+    try {
+      localStorage.setItem('qplan2_badges', JSON.stringify(this.unlockedBadges));
+    } catch (e) {}
+  }
+
+  checkAndUnlockBadges(memPgs, streak) {
+    const newBadges = [];
+    const badgeConditions = {
+      'first_page': memPgs >= 1,
+      'first_juz': memPgs >= 20,
+      'quarter': memPgs >= 151,
+      'half': memPgs >= 302,
+      'three_quarter': memPgs >= 453,
+      'complete': memPgs >= 604,
+      'week_streak': streak >= 7,
+    };
+
+    Object.entries(badgeConditions).forEach(([badgeId, condition]) => {
+      if (condition && !this.unlockedBadges.includes(badgeId)) {
+        this.unlockedBadges.push(badgeId);
+        newBadges.push(badgeId);
+      }
+    });
+
+    if (newBadges.length > 0) {
+      this.saveBadges();
+    }
+
+    return newBadges;
+  }
+}
+
+window.onload=init;
+</script>
+<script src="voice-recording.js"></script>
+<script src="gamification.js"></script>
+</body>
+</html>
